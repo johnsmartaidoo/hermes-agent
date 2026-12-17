@@ -6,7 +6,7 @@ A multi-server Discord business-support bot developed in the Hermes Agent reposi
 - AI customer-support answers with per-server FAQ grounding.
 - Per-server and per-user conversation history isolation.
 - Welcome messages.
-- Private support tickets and ticket closing.
+- Private support tickets with an optional staff-role permission grant and ticket closing.
 - Moderator timeouts.
 - Monthly AI usage limits by plan.
 - Stripe Checkout subscriptions and signed webhook handling.
@@ -54,7 +54,7 @@ The bot's invite must be authorized by a server member with permission to manage
 
 ## First-use commands
 
-- `/setup` — set business name, welcome channel and support-ticket category.
+- `/setup` — set business name, welcome channel, support-ticket category and optional support-team role. Leave optional selections blank to preserve existing settings.
 - `/faq_add` — add or update an approved FAQ answer.
 - `/faq` — view the server's FAQ entries.
 - `/ask` — ask the AI assistant a customer-support question.
@@ -82,10 +82,10 @@ These are initial product limits, not a promise of unlimited service. Adjust the
 3. Set `STRIPE_SECRET_KEY`.
 4. Deploy the billing service on a public HTTPS endpoint.
 5. Create a Stripe webhook endpoint pointing to `https://YOUR_DOMAIN/stripe/webhook`.
-6. Subscribe to `checkout.session.completed`, `customer.subscription.updated`, and `customer.subscription.deleted`.
+6. Subscribe to `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, and `customer.subscription.deleted`.
 7. Put the endpoint signing secret in `STRIPE_WEBHOOK_SECRET`.
 
-The webhook verifies Stripe's signature before applying plan changes. Configure Stripe's test mode first. Review tax, refunds, cancellation, privacy and customer support obligations before accepting live payments.
+The webhook verifies Stripe's signature before applying plan changes, initializes the shared database schema independently of bot startup, and grants paid access only when Checkout reports a paid or no-payment-required session or the subscription is active/trialing. Configure Stripe's test mode first. Review tax, refunds, cancellation, privacy and customer support obligations before accepting live payments.
 
 ## Docker deployment
 
@@ -107,7 +107,7 @@ pytest -q
 
 ## Important production work before public sale
 
-This is a working MVP scaffold, not yet a fully audited SaaS launch. Before onboarding paying customers, add automated backups, database migrations, operational alerting, per-guild rate limits, abuse controls, a privacy/deletion workflow, payment reconciliation and a proper admin/customer dashboard. For higher traffic, replace SQLite with PostgreSQL and add a queue for model requests. Test Discord role/channel permission behavior on a private server before public distribution.
+This is a working MVP scaffold, not yet a fully audited SaaS launch. Before onboarding paying customers, add automated backups, formal database migrations, operational alerting, request-level abuse controls, a privacy/deletion workflow, payment reconciliation and a proper admin/customer dashboard. The current SQLite usage reservation is atomic within a single database file, but does not replace broader abuse controls or production load testing. For higher traffic, replace SQLite with PostgreSQL and add a queue for model requests. Test Discord role/channel permission behavior on a private server before public distribution.
 
 ## Hermes Agent compatibility
 
